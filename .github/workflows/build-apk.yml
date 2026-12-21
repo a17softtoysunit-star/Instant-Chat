@@ -1,1 +1,104 @@
+name: Build Android APK
 
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Install Dependencies
+        run: |
+          npm install -g cordova
+          pip install pillow
+
+      - name: Auto-Generate App Icon
+        run: |
+          cat << 'EOF' > make_icon.py
+          from PIL import Image, ImageDraw
+
+          size = 512
+          img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+          draw = ImageDraw.Draw(img)
+
+          # Background Rounded Rectangle
+          draw.rounded_rectangle([0, 0, size, size], radius=110, fill=(79, 70, 229, 255))
+
+          # White Chat Bubble
+          draw.ellipse([80, 60, 432, 412], fill=(255, 255, 255, 255))
+          draw.polygon([(180, 360), (120, 440), (280, 380)], fill=(255, 255, 255, 255))
+
+          # Blue signal icon
+          draw.ellipse([236, 260, 276, 300], fill=(79, 70, 229, 255))
+          draw.arc([190, 210, 322, 342], start=200, end=340, fill=(79, 70, 229, 255), width=14)
+          draw.arc([150, 170, 362, 382], start=200, end=340, fill=(79, 70, 229, 255), width=14)
+
+          img.save("icon.png")
+          print("Icon successfully created!")
+          EOF
+          python make_icon.py
+
+      - name: Setup Cordova Project & Configure Icon
+        run: |
+          # 1. Project create karein (Naam: Instant Chat)
+          cordova create instantchat-app com.khalid.instantchat "Instant Chat"
+          cd instantchat-app
+
+          # 2. Files copy karein
+          rm -rf www/*
+          cp ../index.html www/index.html
+          cp ../icon.png www/icon.png
+
+          # 3. config.xml me Icon aur Splash Screen set karein
+          cat << 'EOF' > update_config.py
+          with open("config.xml", "r") as f:
+              content = f.read()
+
+          config_updates = """    <icon src="www/icon.png" />
+              <preference name="AndroidWindowSplashScreenAnimatedIcon" value="www/icon.png" />
+              <preference name="AndroidWindowSplashScreenBackground" value="#0b0f19" />
+              <preference name="SplashScreenDelay" value="800" />
+          </widget>"""
+
+          content = content.replace("</widget>", config_updates)
+          with open("config.xml", "w") as f:
+              f.write(content)
+          print("config.xml updated!")
+          EOF
+          python update_config.py
+
+          # 4. Android platform add karein
+          cordova platform add android
+
+      - name: Build APK
+        run: |
+          cd instantchat-app
+          cordova build android --debug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Instant-Chat-APK
+          path: instantchat-app/platforms/android/app/build/outputs/apk/debug/app-debug.apk
