@@ -15,7 +15,6 @@
     .screen { display: flex; flex-direction: column; height: 100%; width: 100%; position: relative; }
     .hidden { display: none !important; }
 
-    /* Shared Box / Login / Lock */
     .box-center { padding: 26px 22px; display: flex; flex-direction: column; justify-content: center; height: 100%; text-align: center; overflow-y: auto; }
     .logo { width: 70px; height: 70px; background: linear-gradient(135deg, #4f46e5, #06b6d4); border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 30px; margin: 0 auto 14px; color: white; box-shadow: 0 10px 25px rgba(79,70,229,0.4); }
     .logo.lock { background: linear-gradient(135deg, #f59e0b, #ef4444); box-shadow: 0 10px 25px rgba(239,68,68,0.35); }
@@ -25,8 +24,8 @@
     .field input:focus { border-color: #4f46e5; }
 
     .device-box { background: #0f172a; border: 1px dashed #38bdf8; border-radius: 12px; padding: 12px; margin: 10px 0 16px; display: flex; justify-content: space-between; align-items: center; }
-    .device-box b { color: #38bdf8; font-size: 16px; letter-spacing: 1px; }
-    .copy-btn { background: rgba(56,189,248,0.15); border: none; color: #38bdf8; padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .device-box b { color: #38bdf8; font-size: 16px; letter-spacing: 1px; user-select: all; }
+    .copy-btn { background: rgba(56,189,248,0.15); border: none; color: #38bdf8; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
 
     .btn-connect { background: linear-gradient(135deg, #4f46e5, #6366f1); color: white; border: none; padding: 13px; border-radius: 12px; font-weight: 700; cursor: pointer; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 4px; box-shadow: 0 8px 20px rgba(79,70,229,0.35); width: 100%; }
     .btn-whatsapp { background: #10b981; color: white; border: none; padding: 11px; border-radius: 12px; font-weight: 600; font-size: 13.5px; margin-top: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; width: 100%; }
@@ -36,7 +35,6 @@
     .credits { margin-top: 20px; font-size: 11.5px; color: #64748b; letter-spacing: 0.4px; }
     .credits span { color: #38bdf8; font-weight: 600; }
 
-    /* Chat Header */
     .header { padding: 12px 14px; background: #0f172a; border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: space-between; }
     .room-badge b { font-size: 15px; display: block; }
     .room-badge p { font-size: 11px; color: #10b981; min-height: 15px; }
@@ -44,7 +42,6 @@
     .icon-btn { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.08); color: white; padding: 8px 10px; border-radius: 10px; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 4px; }
     .icon-btn.danger { background: rgba(239,68,68,0.15); color: #f87171; border-color: rgba(239,68,68,0.2); }
 
-    /* Messages */
     .messages { flex: 1; padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; scroll-behavior: smooth; }
     .msg-wrap { display: flex; flex-direction: column; max-width: 82%; position: relative; transition: transform 0.15s ease; touch-action: pan-y; }
     .msg-wrap.me { align-self: flex-end; align-items: flex-end; }
@@ -57,39 +54,29 @@
     .msg-user { font-size: 11px; color: #38bdf8; font-weight: 600; margin-bottom: 3px; }
     .msg-meta { display: flex; justify-content: flex-end; align-items: center; gap: 6px; margin-top: 4px; font-size: 10px; opacity: 0.7; }
     .reply-inline-btn { cursor: pointer; opacity: 0.75; }
-    .reply-inline-btn:hover { opacity: 1; }
 
-    /* Quoted reply inside bubble */
     .reply-quote { background: rgba(0,0,0,0.22); border-left: 3px solid #38bdf8; padding: 5px 8px; border-radius: 6px; margin-bottom: 6px; font-size: 12px; color: #cbd5e1; }
     .reply-quote b { color: #38bdf8; display: block; font-size: 10.5px; }
 
-    /* Image / File inside bubble */
     .msg-img { max-width: 220px; max-height: 240px; border-radius: 10px; display: block; margin-top: 4px; cursor: pointer; }
     .msg-file { display: flex; align-items: center; gap: 8px; background: rgba(0,0,0,0.25); padding: 8px 10px; border-radius: 10px; margin-top: 4px; color: #e2e8f0; text-decoration: none; font-size: 12.5px; }
     .msg-file i { font-size: 18px; color: #38bdf8; }
 
-    /* Reactions row */
     .reactions-bar { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 3px; }
     .react-pill { background: #0f172a; border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; padding: 2px 6px; font-size: 11px; display: flex; align-items: center; gap: 3px; }
 
-    /* Reaction Popup */
     .react-picker { position: fixed; background: #1e293b; border: 1px solid rgba(255,255,255,0.15); border-radius: 24px; padding: 6px 10px; display: flex; gap: 10px; font-size: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.6); z-index: 200; }
-    .react-picker span { cursor: pointer; transition: transform 0.1s; }
-    .react-picker span:active { transform: scale(1.3); }
+    .react-picker span { cursor: pointer; }
 
     .alert { align-self: center; background: rgba(255,255,255,0.06); padding: 5px 12px; border-radius: 15px; font-size: 11.5px; color: #94a3b8; }
 
-    /* Reply Preview Bar */
     .reply-preview { background: #1e293b; border-left: 4px solid #38bdf8; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; }
     .reply-preview-text { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: 85%; }
     .reply-preview-text b { color: #38bdf8; display: block; font-size: 11px; }
 
-    /* Emoji Picker Panel */
     .emoji-panel { background: #0f172a; border-top: 1px solid rgba(255,255,255,0.08); padding: 8px; display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; font-size: 20px; text-align: center; max-height: 150px; overflow-y: auto; }
     .emoji-panel span { cursor: pointer; padding: 4px; border-radius: 6px; }
-    .emoji-panel span:hover { background: rgba(255,255,255,0.08); }
 
-    /* Footer */
     .footer-wrapper { background: #0f172a; border-top: 1px solid rgba(255,255,255,0.08); display: flex; flex-direction: column; }
     .footer { padding: 8px 10px 6px; display: flex; gap: 6px; align-items: center; }
     .foot-icon { width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,0.07); border: none; color: #cbd5e1; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
@@ -98,10 +85,8 @@
     .chat-footer-credit { text-align: center; padding-bottom: 6px; font-size: 10.5px; color: #64748b; }
     .chat-footer-credit span { color: #38bdf8; font-weight: 600; }
 
-    /* Toast */
-    .toast { position: absolute; bottom: 80px; left: 50%; transform: translateX(-50%); background: rgba(15,23,42,0.95); color: #f8fafc; padding: 8px 16px; border-radius: 20px; font-size: 12px; border: 1px solid rgba(56,189,248,0.4); z-index: 300; }
+    .toast { position: absolute; bottom: 80px; left: 50%; transform: translateX(-50%); background: rgba(15,23,42,0.96); color: #f8fafc; padding: 8px 16px; border-radius: 20px; font-size: 12px; border: 1px solid rgba(56,189,248,0.45); z-index: 300; white-space: nowrap; }
 
-    /* Image Modal */
     .img-modal { position: absolute; inset: 0; background: rgba(0,0,0,0.92); display: flex; align-items: center; justify-content: center; z-index: 400; padding: 15px; }
     .img-modal img { max-width: 100%; max-height: 90%; border-radius: 10px; }
     .img-modal button { position: absolute; top: 15px; right: 15px; background: rgba(255,255,255,0.15); border: none; color: white; width: 36px; height: 36px; border-radius: 50%; font-size: 18px; cursor: pointer; }
@@ -122,8 +107,8 @@
         </p>
 
         <div class="device-box">
-          <b id="deviceIdText">IC-XXXX</b>
-          <button class="copy-btn" onclick="copyDeviceId()"><i class="fa-regular fa-copy"></i> Copy</button>
+          <b id="deviceIdText">Loading...</b>
+          <button type="button" class="copy-btn" onclick="copyDeviceId()"><i class="fa-regular fa-copy"></i> Copy</button>
         </div>
 
         <div class="field">
@@ -131,7 +116,7 @@
           <input type="text" id="licenseInput" placeholder="Ex: 20270121-XXXX-XXXX" autocomplete="off">
         </div>
 
-        <button class="btn-connect" onclick="activateLicense()">
+        <button type="button" class="btn-connect" onclick="activateLicense()">
           <i class="fa-solid fa-key"></i> ACTIVATE APP
         </button>
 
@@ -160,7 +145,7 @@
           <input type="text" id="roomCode" placeholder="Ex: 8877 ya 192.168.1.1" autocomplete="off">
         </div>
 
-        <button class="btn-connect" onclick="connectChat()">
+        <button type="button" class="btn-connect" onclick="connectChat()">
           <span>CONNECT & START</span>
           <i class="fa-solid fa-arrow-right"></i>
         </button>
@@ -177,13 +162,13 @@
           <p id="statusText"><i class="fa-solid fa-circle" style="font-size:8px;"></i> Online</p>
         </div>
         <div class="header-actions">
-          <button class="icon-btn" id="soundBtn" onclick="toggleSound()" title="Sound / Vibration">
+          <button type="button" class="icon-btn" id="soundBtn" onclick="toggleSound()" title="Sound / Vibration">
             <i class="fa-solid fa-bell"></i>
           </button>
-          <button class="icon-btn danger" onclick="clearChatForEveryone()" title="Clear All">
+          <button type="button" class="icon-btn danger" onclick="clearChatForEveryone()" title="Clear All">
             <i class="fa-solid fa-trash"></i>
           </button>
-          <button class="icon-btn" onclick="leaveRoom()" title="Leave">
+          <button type="button" class="icon-btn" onclick="leaveRoom()" title="Leave">
             <i class="fa-solid fa-right-from-bracket"></i>
           </button>
         </div>
@@ -193,32 +178,28 @@
         <div class="alert"><i class="fa-solid fa-shield-halved"></i> Connected! Swipe right ya ↩ dabakar reply karein.</div>
       </div>
 
-      <!-- Reply Preview Bar -->
       <div id="replyBar" class="reply-preview hidden">
         <div class="reply-preview-text">
           <b id="replyUser">User</b>
           <span id="replyPreviewMsg">Message...</span>
         </div>
-        <button onclick="cancelReply()" style="background:none; border:none; color:#94a3b8; font-size:18px; cursor:pointer;">&times;</button>
+        <button type="button" onclick="cancelReply()" style="background:none; border:none; color:#94a3b8; font-size:18px; cursor:pointer;">&times;</button>
       </div>
 
-      <!-- Emoji Panel -->
       <div id="emojiPanel" class="emoji-panel hidden"></div>
 
-      <!-- Footer -->
       <div class="footer-wrapper">
         <div class="footer">
-          <button class="foot-icon" onclick="toggleEmojiPanel()" title="Emoji"><i class="fa-regular fa-face-smile"></i></button>
-          <button class="foot-icon" onclick="document.getElementById('fileInput').click()" title="Photo / File"><i class="fa-solid fa-paperclip"></i></button>
+          <button type="button" class="foot-icon" onclick="toggleEmojiPanel()" title="Emoji"><i class="fa-regular fa-face-smile"></i></button>
+          <button type="button" class="foot-icon" onclick="document.getElementById('fileInput').click()" title="Photo / File"><i class="fa-solid fa-paperclip"></i></button>
           <input type="file" id="fileInput" class="hidden" onchange="handleFileSelect(event)">
           <input type="text" id="chatInput" placeholder="Message likhein..." oninput="notifyTyping()" onkeypress="if(event.key==='Enter') sendText()" autocomplete="off">
-          <button class="send-btn" onclick="sendText()"><i class="fa-solid fa-paper-plane"></i></button>
+          <button type="button" class="send-btn" onclick="sendText()"><i class="fa-solid fa-paper-plane"></i></button>
         </div>
         <div class="chat-footer-credit">Developed by <span>Khalid Chaudhary</span></div>
       </div>
     </div>
 
-    <!-- Reaction Picker Floating Popup -->
     <div id="reactPicker" class="react-picker hidden">
       <span onclick="sendReaction('👍')">👍</span>
       <span onclick="sendReaction('❤️')">❤️</span>
@@ -228,31 +209,43 @@
       <span onclick="sendReaction('🔥')">🔥</span>
     </div>
 
-    <!-- Fullscreen Image Preview -->
     <div id="imgModal" class="img-modal hidden" onclick="this.classList.add('hidden')">
-      <button>&times;</button>
+      <button type="button">&times;</button>
       <img id="modalImg" src="">
     </div>
 
-    <!-- Toast -->
     <div id="toast" class="toast hidden"></div>
 
   </div>
 
   <script>
-    // SECRET KEY — Admin Key Generator me bhi yahi exact key honi chahiye
     const SECRET_SALT = "KHALID_IC_99_PRIVATE_2026";
     const ADMIN_WA = "918793017656";
 
-    // --- LICENSE SYSTEM ---
+    let currentDeviceId = "";
+
+    function safeGetStorage(key) {
+      try { return localStorage.getItem(key); } catch (e) { return null; }
+    }
+
+    function safeSetStorage(key, val) {
+      try { localStorage.setItem(key, val); } catch (e) {}
+    }
+
     function getDeviceId() {
-      let id = localStorage.getItem("ic_device_id");
+      if (currentDeviceId) return currentDeviceId;
+      let id = safeGetStorage("ic_device_id");
       if (!id) {
-        const rand = Math.random().toString(36).substring(2, 6).toUpperCase() + "-" +
-                     Math.floor(1000 + Math.random() * 9000);
-        id = "IC-" + rand;
-        localStorage.setItem("ic_device_id", id);
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        let part1 = "";
+        for (let i = 0; i < 4; i++) {
+          part1 += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        const part2 = Math.floor(1000 + Math.random() * 9000);
+        id = "IC-" + part1 + "-" + part2;
+        safeSetStorage("ic_device_id", id);
       }
+      currentDeviceId = id;
       return id;
     }
 
@@ -279,13 +272,50 @@
       return new Date(parseInt(expiryStr.slice(0, 4), 10), parseInt(expiryStr.slice(4, 6), 10) - 1, parseInt(expiryStr.slice(6, 8), 10), 23, 59, 59);
     }
 
+    function showToast(txt) {
+      const t = document.getElementById("toast");
+      if (!t) { alert(txt); return; }
+      t.innerText = txt;
+      t.classList.remove("hidden");
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.add("hidden"), 2500);
+    }
+
+    // Cordova WebView safe Copy function
+    function copyDeviceId() {
+      const id = getDeviceId();
+      try {
+        const temp = document.createElement("textarea");
+        temp.value = id;
+        temp.style.position = "fixed";
+        temp.style.opacity = "0";
+        document.body.appendChild(temp);
+        temp.focus();
+        temp.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(temp);
+        if (ok) {
+          showToast("Copied: " + id);
+          return;
+        }
+      } catch (e) {}
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(id)
+          .then(() => showToast("Copied: " + id))
+          .catch(() => alert("Device Code: " + id));
+      } else {
+        alert("Device Code: " + id);
+      }
+    }
+
     function checkLicense() {
       const deviceId = getDeviceId();
       document.getElementById("deviceIdText").innerText = deviceId;
       const waText = encodeURIComponent(`Hello Khalid bhai, mujhe Instant Chat (₹99/month) ki Activation Key chahiye.\nMera Device Code: ${deviceId}`);
       document.getElementById("waLink").href = `https://wa.me/${ADMIN_WA}?text=${waText}`;
 
-      const savedKey = localStorage.getItem("ic_license_key");
+      const savedKey = safeGetStorage("ic_license_key");
       if (!savedKey) return;
       const parts = savedKey.trim().toUpperCase().split("-");
       if (parts.length !== 3) return;
@@ -306,41 +336,353 @@
     function activateLicense() {
       const deviceId = getDeviceId();
       const inputKey = document.getElementById("licenseInput").value.trim().toUpperCase();
+      if (!inputKey) return showToast("Pehle Activation Key daalein!");
+
       const parts = inputKey.split("-");
-      if (parts.length !== 3 || parts[0].length !== 8) return showToast("Invalid Key format!");
+      if (parts.length !== 3 || parts[0].length !== 8) {
+        return showToast("Invalid Key format!");
+      }
+
       const expiryStr = parts[0], sig = parts[1] + "-" + parts[2];
-      if (sig !== computeSignature(deviceId, expiryStr)) return showToast("Yeh Key is phone ke liye valid nahi!");
-      if (getTodayNumber() > parseInt(expiryStr, 10)) return showToast("Yeh Key expire ho chuki hai!");
-      localStorage.setItem("ic_license_key", inputKey);
+      if (sig !== computeSignature(deviceId, expiryStr)) {
+        return showToast("Key is Device Code se match nahi karti!");
+      }
+
+      if (getTodayNumber() > parseInt(expiryStr, 10)) {
+        return showToast("Yeh Key expire ho chuki hai!");
+      }
+
+      safeSetStorage("ic_license_key", inputKey);
       showToast("App Activate ho gaya!");
-      checkLicense();
+      setTimeout(checkLicense, 300);
     }
 
-    function copyDeviceId() {
-      navigator.clipboard.writeText(getDeviceId()).then(() => showToast("Device Code copied!"));
-    }
-
-    // --- CHAT + NEW FEATURES ---
+    // --- CHAT + FEATURES ---
     let client, user, topic;
     let soundEnabled = true;
     let replyTo = null;
     let typingTimeout = null;
     let lastTypingSent = 0;
     let activeReactMsgId = null;
-    const reactionsStore = {}; // msgId -> { emoji: Set(users) }
+    const reactionsStore = {};
 
-    const emojis = ["😀","😂","😍","😎","😊","😢","😡","🥳","👍","👎","❤️","🔥","✨","🙏","🤝","🎉","💯","👌","😅","🤔","🤩","😴","🫡","⚡"];
-    const emojiPanel = document.getElementById("emojiPanel");
-    emojis.forEach(em => {
-      const sp = document.createElement("span");
-      sp.innerText = em;
-      sp.onclick = () => {
-        const inp = document.getElementById("chatInput");
-        inp.value += em;
-        inp.focus();
-      };
-      emojiPanel.appendChild(sp);
-    });
+    function initEmojis() {
+      const emojis = ["😀","😂","😍","😎","😊","😢","😡","🥳","👍","👎","❤️","🔥","✨","🙏","🤝","🎉","💯","👌","😅","🤔","🤩","😴","🫡","⚡"];
+      const emojiPanel = document.getElementById("emojiPanel");
+      if (!emojiPanel) return;
+      emojis.forEach(em => {
+        const sp = document.createElement("span");
+        sp.innerText = em;
+        sp.onclick = () => {
+          const inp = document.getElementById("chatInput");
+          inp.value += em;
+          inp.focus();
+        };
+        emojiPanel.appendChild(sp);
+      });
+    }
 
     function toggleEmojiPanel() {
-      emojiPanel.classList.toggle("
+      document.getElementById("emojiPanel").classList.toggle("hidden");
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById("soundBtn").innerHTML = soundEnabled
+        ? '<i class="fa-solid fa-bell"></i>'
+        : '<i class="fa-solid fa-bell-slash" style="color:#f87171;"></i>';
+      showToast(soundEnabled ? "Sound & Vibration ON" : "Muted");
+    }
+
+    function playNotification() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.18);
+      } catch (e) {}
+      if (navigator.vibrate) navigator.vibrate(120);
+    }
+
+    function connectChat() {
+      user = document.getElementById("username").value.trim();
+      let room = document.getElementById("roomCode").value.trim();
+      if (!user || !room) return showToast("Username aur Room Code daalein!");
+
+      if (typeof Paho === "undefined") {
+        return showToast("Internet check karein (MQTT load nahi hua).");
+      }
+
+      let clientId = "c_" + Math.random().toString(16).slice(2, 9);
+      topic = "ipchat_app_v4/" + room.replace(/[^a-zA-Z0-9_-]/g, "_");
+      client = new Paho.MQTT.Client("broker.hivemq.com", 8884, clientId);
+
+      client.onMessageArrived = (msg) => {
+        try {
+          let data = JSON.parse(msg.payloadString);
+          if (data.type === 'msg' || data.type === 'file') {
+            renderMsg(data);
+            if (data.user !== user) playNotification();
+          } else if (data.type === 'typing' && data.user !== user) {
+            showTyping(data.user);
+          } else if (data.type === 'react') {
+            applyReaction(data.msgId, data.emoji, data.user);
+          } else if (data.type === 'clear') {
+            document.getElementById("msgBox").innerHTML = `<div class="alert"><i class="fa-solid fa-broom"></i> <b>${escapeHtml(data.by)}</b> ne sabhi ke liye chat clear kar di.</div>`;
+          } else if (data.type === 'join' && data.user !== user) {
+            showAlert(`<b>${escapeHtml(data.user)}</b> chat me jud gaye.`);
+            playNotification();
+          }
+        } catch (e) {}
+      };
+
+      client.connect({
+        useSSL: true,
+        timeout: 6,
+        onSuccess: () => {
+          client.subscribe(topic);
+          document.getElementById("loginScreen").classList.add("hidden");
+          document.getElementById("chatScreen").classList.remove("hidden");
+          document.getElementById("roomTitle").innerText = "Room: " + room;
+          sendPayload({ type: 'join', user: user });
+        },
+        onFailure: () => showToast("Connection error! Internet check karein.")
+      });
+    }
+
+    function sendPayload(payload) {
+      if (!client || !client.isConnected()) return;
+      let msg = new Paho.MQTT.Message(JSON.stringify(payload));
+      msg.destinationName = topic;
+      client.send(msg);
+    }
+
+    function notifyTyping() {
+      const now = Date.now();
+      if (now - lastTypingSent > 1500) {
+        lastTypingSent = now;
+        sendPayload({ type: 'typing', user: user });
+      }
+    }
+
+    function showTyping(who) {
+      const st = document.getElementById("statusText");
+      st.innerHTML = `<i class="fa-solid fa-pen-nib"></i> ${escapeHtml(who)} is typing...`;
+      clearTimeout(typingTimeout);
+      typingTimeout = setTimeout(() => {
+        st.innerHTML = `<i class="fa-solid fa-circle" style="font-size:8px;"></i> Online`;
+      }, 2200);
+    }
+
+    function sendText() {
+      let inp = document.getElementById("chatInput");
+      let text = inp.value.trim();
+      if (!text) return;
+      const msgId = "m_" + Date.now() + "_" + Math.random().toString(16).slice(2, 6);
+      sendPayload({
+        type: 'msg',
+        id: msgId,
+        user: user,
+        text: text,
+        reply: replyTo,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      inp.value = "";
+      cancelReply();
+      document.getElementById("emojiPanel").classList.add("hidden");
+      inp.focus();
+    }
+
+    function handleFileSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (file.size > 150 * 1024) {
+        showToast("File 150KB se chhoti rakhein.");
+        event.target.value = "";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const msgId = "m_" + Date.now() + "_" + Math.random().toString(16).slice(2, 6);
+        sendPayload({
+          type: 'file',
+          id: msgId,
+          user: user,
+          fileName: file.name,
+          fileType: file.type,
+          fileData: reader.result,
+          reply: replyTo,
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        });
+        cancelReply();
+      };
+      reader.readAsDataURL(file);
+      event.target.value = "";
+    }
+
+    function setReply(userName, snippet) {
+      replyTo = { user: userName, text: snippet.slice(0, 60) };
+      document.getElementById("replyUser").innerText = userName;
+      document.getElementById("replyPreviewMsg").innerText = replyTo.text;
+      document.getElementById("replyBar").classList.remove("hidden");
+      document.getElementById("chatInput").focus();
+    }
+
+    function cancelReply() {
+      replyTo = null;
+      document.getElementById("replyBar").classList.add("hidden");
+    }
+
+    function openReactPicker(msgId, event) {
+      activeReactMsgId = msgId;
+      const picker = document.getElementById("reactPicker");
+      picker.classList.remove("hidden");
+      const x = Math.min(Math.max(event.clientX - 110, 12), window.innerWidth - 240);
+      const y = Math.max(event.clientY - 60, 12);
+      picker.style.left = x + "px";
+      picker.style.top = y + "px";
+    }
+
+    function hideReactPicker() {
+      document.getElementById("reactPicker").classList.add("hidden");
+    }
+
+    function sendReaction(emoji) {
+      if (!activeReactMsgId) return;
+      sendPayload({ type: 'react', msgId: activeReactMsgId, emoji: emoji, user: user });
+      hideReactPicker();
+    }
+
+    function applyReaction(msgId, emoji, who) {
+      if (!reactionsStore[msgId]) reactionsStore[msgId] = {};
+      if (!reactionsStore[msgId][emoji]) reactionsStore[msgId][emoji] = new Set();
+      reactionsStore[msgId][emoji].add(who);
+
+      const bar = document.getElementById("react_" + msgId);
+      if (!bar) return;
+      bar.innerHTML = "";
+      for (const em in reactionsStore[msgId]) {
+        const count = reactionsStore[msgId][em].size;
+        const pill = document.createElement("span");
+        pill.className = "react-pill";
+        pill.innerText = `${em} ${count}`;
+        bar.appendChild(pill);
+      }
+    }
+
+    function openImgModal(src) {
+      document.getElementById("modalImg").src = src;
+      document.getElementById("imgModal").classList.remove("hidden");
+    }
+
+    function renderMsg(data) {
+      let isMe = data.user === user;
+      let wrap = document.createElement("div");
+      wrap.className = `msg-wrap ${isMe ? 'me' : 'other'}`;
+
+      const snippet = data.type === 'file' ? `📎 ${data.fileName}` : data.text;
+      let replyHtml = "";
+      if (data.reply) {
+        replyHtml = `<div class="reply-quote"><b>${escapeHtml(data.reply.user)}</b>${escapeHtml(data.reply.text)}</div>`;
+      }
+
+      let bodyHtml = "";
+      if (data.type === 'file') {
+        if (data.fileType && data.fileType.startsWith("image/")) {
+          bodyHtml = `<img src="${data.fileData}" class="msg-img" onclick="openImgModal('${data.fileData}')">`;
+        } else {
+          bodyHtml = `<a class="msg-file" href="${data.fileData}" download="${escapeHtml(data.fileName)}"><i class="fa-solid fa-file-arrow-down"></i><span>${escapeHtml(data.fileName)}</span></a>`;
+        }
+      } else {
+        bodyHtml = `<div>${escapeHtml(data.text)}</div>`;
+      }
+
+      let msgEl = document.createElement("div");
+      msgEl.className = "msg";
+      msgEl.innerHTML = `${!isMe ? `<div class="msg-user">${escapeHtml(data.user)}</div>` : ''}
+        ${replyHtml}
+        ${bodyHtml}
+        <div class="msg-meta">
+          <i class="fa-solid fa-reply reply-inline-btn" title="Reply"></i>
+          <span>${data.time}</span>
+        </div>`;
+
+      msgEl.querySelector(".reply-inline-btn").onclick = (e) => {
+        e.stopPropagation();
+        setReply(data.user, snippet);
+      };
+
+      msgEl.ondblclick = (e) => {
+        e.stopPropagation();
+        openReactPicker(data.id, e);
+      };
+
+      let startX = 0, currentX = 0;
+      wrap.addEventListener("touchstart", (e) => { startX = e.touches[0].clientX; }, { passive: true });
+      wrap.addEventListener("touchmove", (e) => {
+        currentX = e.touches[0].clientX - startX;
+        if (currentX > 0 && currentX < 75) wrap.style.transform = `translateX(${currentX}px)`;
+      }, { passive: true });
+      wrap.addEventListener("touchend", () => {
+        if (currentX > 55) setReply(data.user, snippet);
+        wrap.style.transform = "translateX(0)";
+        currentX = 0;
+      });
+
+      const reactBar = document.createElement("div");
+      reactBar.className = "reactions-bar";
+      reactBar.id = "react_" + data.id;
+
+      wrap.appendChild(msgEl);
+      wrap.appendChild(reactBar);
+
+      let box = document.getElementById("msgBox");
+      box.appendChild(wrap);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function clearChatForEveryone() {
+      if (!confirm("Kya aap sabhi users ke liye chat clear karna chahte hain?")) return;
+      sendPayload({ type: 'clear', by: user });
+    }
+
+    function showAlert(textHtml) {
+      let box = document.getElementById("msgBox");
+      let div = document.createElement("div");
+      div.className = "alert";
+      div.innerHTML = textHtml;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function leaveRoom() {
+      if (client && client.isConnected()) client.disconnect();
+      location.reload();
+    }
+
+    function escapeHtml(str) {
+      let p = document.createElement('p');
+      p.innerText = str;
+      return p.innerHTML;
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      initEmojis();
+      checkLicense();
+    });
+    // Fallback in case DOM already loaded
+    if (document.readyState !== "loading") {
+      initEmojis();
+      checkLicense();
+    }
+  </script>
+</body>
+</html>
