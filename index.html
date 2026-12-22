@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Instant Chat</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/paho-mqtt/1.0.1/mqttws31.min.js"></script>
+  <script src="cordova.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 
@@ -30,7 +31,8 @@
     .btn-connect { background: linear-gradient(135deg, #4f46e5, #6366f1); color: white; border: none; padding: 13px; border-radius: 12px; font-weight: 700; cursor: pointer; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 4px; box-shadow: 0 8px 20px rgba(79,70,229,0.35); width: 100%; }
     .btn-whatsapp { background: #10b981; color: white; border: none; padding: 11px; border-radius: 12px; font-weight: 600; font-size: 13.5px; margin-top: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; width: 100%; }
     .plan-badge { display: inline-block; background: rgba(245,158,11,0.15); color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); padding: 4px 12px; border-radius: 20px; font-size: 11.5px; font-weight: 600; margin-bottom: 14px; }
-    .days-left { font-size: 11px; color: #10b981; background: rgba(16,185,129,0.12); padding: 4px 10px; border-radius: 12px; display: inline-block; margin-bottom: 14px; }
+    .days-left { font-size: 11.5px; color: #10b981; background: rgba(16,185,129,0.12); padding: 5px 12px; border-radius: 12px; display: inline-block; margin-bottom: 14px; font-weight: 600; }
+    .days-left.demo { color: #fbbf24; background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.3); }
 
     .credits { margin-top: 20px; font-size: 11.5px; color: #64748b; letter-spacing: 0.4px; }
     .credits span { color: #38bdf8; font-weight: 600; }
@@ -54,6 +56,10 @@
     .msg-user { font-size: 11px; color: #38bdf8; font-weight: 600; margin-bottom: 3px; }
     .msg-meta { display: flex; justify-content: flex-end; align-items: center; gap: 6px; margin-top: 4px; font-size: 10px; opacity: 0.7; }
     .reply-inline-btn { cursor: pointer; opacity: 0.75; }
+
+    .tick { font-size: 11px; margin-left: 3px; color: #cbd5e1; }
+    .tick.delivered { color: #e2e8f0; }
+    .tick.seen { color: #38bdf8; }
 
     .reply-quote { background: rgba(0,0,0,0.22); border-left: 3px solid #38bdf8; padding: 5px 8px; border-radius: 6px; margin-bottom: 6px; font-size: 12px; color: #cbd5e1; }
     .reply-quote b { color: #38bdf8; display: block; font-size: 10.5px; }
@@ -97,7 +103,7 @@
   <div class="app">
 
     <!-- 0. LICENSE LOCK SCREEN -->
-    <div id="licenseScreen" class="screen">
+    <div id="licenseScreen" class="screen hidden">
       <div class="box-center">
         <div class="logo lock"><i class="fa-solid fa-lock"></i></div>
         <h2 style="margin-bottom: 4px;">Instant Chat</h2>
@@ -133,7 +139,7 @@
       <div class="box-center">
         <div class="logo"><i class="fa-solid fa-comments"></i></div>
         <h2 style="margin-bottom: 6px;">Instant Chat</h2>
-        <div><span class="days-left" id="daysLeftBadge">Plan Active</span></div>
+        <div><span class="days-left" id="daysLeftBadge">Free Demo Active</span></div>
 
         <div class="field">
           <label>Username</label>
@@ -221,8 +227,10 @@
   <script>
     const SECRET_SALT = "KHALID_IC_99_PRIVATE_2026";
     const ADMIN_WA = "918793017656";
+    const DEMO_DURATION_MS = 12 * 60 * 60 * 1000; // 12 Ghante ka Free Demo
 
     let currentDeviceId = "";
+    let demoTimerInterval = null;
 
     function safeGetStorage(key) {
       try { return localStorage.getItem(key); } catch (e) { return null; }
@@ -232,7 +240,21 @@
       try { localStorage.setItem(key, val); } catch (e) {}
     }
 
+    function formatHwId(raw) {
+      const clean = String(raw).replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
+      const pad = (clean + "00000000").slice(0, 8);
+      return "IC-" + pad.slice(0, 4) + "-" + pad.slice(4, 8);
+    }
+
     function getDeviceId() {
+      // 1. Asli Cordova Android APK me Hardware UUID use karein
+      if (window.device && window.device.uuid) {
+        currentDeviceId = formatHwId(window.device.uuid);
+        safeSetStorage("ic_device_id", currentDeviceId);
+        return currentDeviceId;
+      }
+
+      // 2. Fallback (sirf Acode browser testing ke liye)
       if (currentDeviceId) return currentDeviceId;
       let id = safeGetStorage("ic_device_id");
       if (!id) {
@@ -281,7 +303,6 @@
       t._timer = setTimeout(() => t.classList.add("hidden"), 2500);
     }
 
-    // Cordova WebView safe Copy function
     function copyDeviceId() {
       const id = getDeviceId();
       try {
@@ -309,27 +330,92 @@
       }
     }
 
+    function showLockScreen(messageHtml) {
+      if (demoTimerInterval) {
+        clearInterval(demoTimerInterval);
+        demoTimerInterval = null;
+      }
+      if (client && client.isConnected()) {
+        try { client.disconnect(); } catch (e) {}
+      }
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("chatScreen").classList.add("hidden");
+      document.getElementById("licenseScreen").classList.remove("hidden");
+      if (messageHtml) {
+        document.getElementById("lockMsg").innerHTML = messageHtml;
+      }
+    }
+
+    function formatRemainingTime(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const hrs = Math.floor(totalSec / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      return `${hrs}h ${mins}m Left`;
+    }
+
     function checkLicense() {
       const deviceId = getDeviceId();
-      document.getElementById("deviceIdText").innerText = deviceId;
-      const waText = encodeURIComponent(`Hello Khalid bhai, mujhe Instant Chat (₹99/month) ki Activation Key chahiye.\nMera Device Code: ${deviceId}`);
-      document.getElementById("waLink").href = `https://wa.me/${ADMIN_WA}?text=${waText}`;
+      const devEl = document.getElementById("deviceIdText");
+      if (devEl) devEl.innerText = deviceId;
 
+      const waEl = document.getElementById("waLink");
+      if (waEl) {
+        const waText = encodeURIComponent(`Hello Khalid bhai, mera 12-hour demo khatam ho gaya. Mujhe Instant Chat (₹99/month) ki Activation Key chahiye.\nMera Device Code: ${deviceId}`);
+        waEl.href = `https://wa.me/${ADMIN_WA}?text=${waText}`;
+      }
+
+      // 1. Pehle check karein ki koi Valid Paid License Key hai ya nahi
       const savedKey = safeGetStorage("ic_license_key");
-      if (!savedKey) return;
-      const parts = savedKey.trim().toUpperCase().split("-");
-      if (parts.length !== 3) return;
-      const expiryStr = parts[0], sig = parts[1] + "-" + parts[2];
-
-      if (sig === computeSignature(deviceId, expiryStr)) {
-        if (getTodayNumber() <= parseInt(expiryStr, 10)) {
-          const diffDays = Math.ceil((parseExpiryDate(expiryStr) - new Date()) / (1000 * 60 * 60 * 24));
-          document.getElementById("daysLeftBadge").innerText = `Plan Active • ${diffDays} Days Left`;
-          document.getElementById("licenseScreen").classList.add("hidden");
-          document.getElementById("loginScreen").classList.remove("hidden");
-        } else {
-          document.getElementById("lockMsg").innerHTML = `<span style="color:#f87171;"><b>Aapka monthly plan expire ho chuka hai!</b></span><br>Renew karne ke liye nayi key lein.`;
+      if (savedKey) {
+        const parts = savedKey.trim().toUpperCase().split("-");
+        if (parts.length === 3) {
+          const expiryStr = parts[0], sig = parts[1] + "-" + parts[2];
+          if (sig === computeSignature(deviceId, expiryStr)) {
+            if (getTodayNumber() <= parseInt(expiryStr, 10)) {
+              const diffDays = Math.ceil((parseExpiryDate(expiryStr) - new Date()) / (1000 * 60 * 60 * 24));
+              const badge = document.getElementById("daysLeftBadge");
+              badge.className = "days-left";
+              badge.innerText = `Plan Active • ${diffDays} Days Left`;
+              document.getElementById("licenseScreen").classList.add("hidden");
+              document.getElementById("loginScreen").classList.remove("hidden");
+              return;
+            } else {
+              showLockScreen(`<span style="color:#f87171;"><b>Aapka monthly plan expire ho chuka hai!</b></span><br>Renew karne ke liye nayi key lein.`);
+              return;
+            }
+          }
         }
+      }
+
+      // 2. Paid Key nahi hai toh 12-Hour Free Demo Trial check/start karein
+      let demoStart = parseInt(safeGetStorage("ic_demo_start") || "0", 10);
+      if (!demoStart || isNaN(demoStart)) {
+        demoStart = Date.now();
+        safeSetStorage("ic_demo_start", String(demoStart));
+      }
+
+      const elapsed = Date.now() - demoStart;
+      if (elapsed < DEMO_DURATION_MS) {
+        const remaining = DEMO_DURATION_MS - elapsed;
+        const badge = document.getElementById("daysLeftBadge");
+        badge.className = "days-left demo";
+        badge.innerText = `Free Demo • ${formatRemainingTime(remaining)}`;
+        document.getElementById("licenseScreen").classList.add("hidden");
+        document.getElementById("loginScreen").classList.remove("hidden");
+
+        if (!demoTimerInterval) {
+          demoTimerInterval = setInterval(() => {
+            const left = DEMO_DURATION_MS - (Date.now() - demoStart);
+            if (left <= 0) {
+              showLockScreen(`<span style="color:#fbbf24;"><b>Aapka 12 ghante ka Free Demo khatam ho gaya hai!</b></span><br>Aage use karne ke liye ₹99/month subscription lein.`);
+            } else {
+              const b = document.getElementById("daysLeftBadge");
+              if (b) b.innerText = `Free Demo • ${formatRemainingTime(left)}`;
+            }
+          }, 30000);
+        }
+      } else {
+        showLockScreen(`<span style="color:#fbbf24;"><b>Aapka 12 ghante ka Free Demo khatam ho gaya hai!</b></span><br>Aage use karne ke liye ₹99/month subscription lein.`);
       }
     }
 
@@ -365,11 +451,13 @@
     let lastTypingSent = 0;
     let activeReactMsgId = null;
     const reactionsStore = {};
+    const incomingChunks = {};
 
     function initEmojis() {
       const emojis = ["😀","😂","😍","😎","😊","😢","😡","🥳","👍","👎","❤️","🔥","✨","🙏","🤝","🎉","💯","👌","😅","🤔","🤩","😴","🫡","⚡"];
       const emojiPanel = document.getElementById("emojiPanel");
       if (!emojiPanel) return;
+      emojiPanel.innerHTML = "";
       emojis.forEach(em => {
         const sp = document.createElement("span");
         sp.innerText = em;
@@ -430,7 +518,55 @@
           let data = JSON.parse(msg.payloadString);
           if (data.type === 'msg' || data.type === 'file') {
             renderMsg(data);
-            if (data.user !== user) playNotification();
+            if (data.user !== user) {
+              playNotification();
+              sendPayload({ type: 'receipt', status: 'delivered', msgId: data.id, user: user });
+              if (document.visibilityState === 'visible') {
+                sendPayload({ type: 'receipt', status: 'seen', msgId: data.id, user: user });
+              }
+            }
+          } else if (data.type === 'file_chunk') {
+            if (!incomingChunks[data.id]) {
+              incomingChunks[data.id] = {
+                parts: new Array(data.total),
+                received: 0,
+                meta: data
+              };
+            }
+            const entry = incomingChunks[data.id];
+            if (entry.parts[data.index] === undefined) {
+              entry.parts[data.index] = data.chunk;
+              entry.received++;
+            }
+            if (entry.received === data.total) {
+              const fullData = entry.parts.join("");
+              const m = entry.meta;
+              delete incomingChunks[data.id];
+              renderMsg({
+                type: 'file',
+                id: m.id,
+                user: m.user,
+                fileName: m.fileName,
+                fileType: m.fileType,
+                fileData: fullData,
+                reply: m.reply,
+                time: m.time
+              });
+              if (m.user !== user) {
+                playNotification();
+                sendPayload({ type: 'receipt', status: 'delivered', msgId: m.id, user: user });
+                if (document.visibilityState === 'visible') {
+                  sendPayload({ type: 'receipt', status: 'seen', msgId: m.id, user: user });
+                }
+              }
+            }
+          } else if (data.type === 'receipt' && data.user !== user) {
+            updateTick(data.msgId, data.status);
+          } else if (data.type === 'seen_all' && data.user !== user) {
+            document.querySelectorAll('.msg-wrap.me .tick').forEach(el => {
+              el.className = 'tick seen';
+              el.innerHTML = '<i class="fa-solid fa-check-double"></i>';
+            });
           } else if (data.type === 'typing' && data.user !== user) {
             showTyping(data.user);
           } else if (data.type === 'react') {
@@ -439,6 +575,9 @@
             document.getElementById("msgBox").innerHTML = `<div class="alert"><i class="fa-solid fa-broom"></i> <b>${escapeHtml(data.by)}</b> ne sabhi ke liye chat clear kar di.</div>`;
           } else if (data.type === 'join' && data.user !== user) {
             showAlert(`<b>${escapeHtml(data.user)}</b> chat me jud gaye.`);
+            playNotification();
+          } else if (data.type === 'leave' && data.user !== user) {
+            showAlert(`<i class="fa-solid fa-door-open"></i> <b>${escapeHtml(data.user)}</b> ne chat chhod di.`);
             playNotification();
           }
         } catch (e) {}
@@ -501,30 +640,92 @@
       inp.focus();
     }
 
-    function handleFileSelect(event) {
+    function compressImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 1280;
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve({
+              dataUrl: canvas.toDataURL("image/jpeg", 0.72),
+              mimeType: "image/jpeg"
+            });
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function sendFileInChunks(fileData, fileName, fileType, replyObj) {
+      const CHUNK_SIZE = 40000;
+      const total = Math.ceil(fileData.length / CHUNK_SIZE);
+      const msgId = "m_" + Date.now() + "_" + Math.random().toString(16).slice(2, 6);
+      const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+      if (total > 1) showToast(`Sending ${fileName} (${total} parts)...`);
+
+      for (let i = 0; i < total; i++) {
+        const chunk = fileData.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE);
+        setTimeout(() => {
+          sendPayload({
+            type: 'file_chunk',
+            id: msgId,
+            index: i,
+            total: total,
+            chunk: chunk,
+            user: user,
+            fileName: fileName,
+            fileType: fileType,
+            reply: i === 0 ? replyObj : null,
+            time: timeStr
+          });
+        }, i * 60);
+      }
+    }
+
+    async function handleFileSelect(event) {
       const file = event.target.files[0];
       if (!file) return;
-      if (file.size > 150 * 1024) {
-        showToast("File 150KB se chhoti rakhein.");
+      const MAX_BYTES = 5 * 1024 * 1024;
+      if (file.size > MAX_BYTES) {
+        showToast("File 5 MB se chhoti rakhein.");
         event.target.value = "";
         return;
       }
-      const reader = new FileReader();
-      reader.onload = () => {
-        const msgId = "m_" + Date.now() + "_" + Math.random().toString(16).slice(2, 6);
-        sendPayload({
-          type: 'file',
-          id: msgId,
-          user: user,
-          fileName: file.name,
-          fileType: file.type,
-          fileData: reader.result,
-          reply: replyTo,
-          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-        });
-        cancelReply();
-      };
-      reader.readAsDataURL(file);
+
+      const currentReply = replyTo;
+      cancelReply();
+
+      try {
+        if (file.type && file.type.startsWith("image/")) {
+          showToast("Photo compress ho rahi hai...");
+          const compressed = await compressImage(file);
+          sendFileInChunks(compressed.dataUrl, file.name, compressed.mimeType, currentReply);
+        } else {
+          const reader = new FileReader();
+          reader.onload = () => {
+            sendFileInChunks(reader.result, file.name, file.type, currentReply);
+          };
+          reader.readAsDataURL(file);
+        }
+      } catch (err) {
+        showToast("File bhejne me error aaya.");
+      }
+
       event.target.value = "";
     }
 
@@ -605,6 +806,8 @@
         bodyHtml = `<div>${escapeHtml(data.text)}</div>`;
       }
 
+      const tickHtml = isMe ? `<span class="tick" id="tick_${data.id}"><i class="fa-solid fa-check"></i></span>` : '';
+
       let msgEl = document.createElement("div");
       msgEl.className = "msg";
       msgEl.innerHTML = `${!isMe ? `<div class="msg-user">${escapeHtml(data.user)}</div>` : ''}
@@ -613,6 +816,7 @@
         <div class="msg-meta">
           <i class="fa-solid fa-reply reply-inline-btn" title="Reply"></i>
           <span>${data.time}</span>
+          ${tickHtml}
         </div>`;
 
       msgEl.querySelector(".reply-inline-btn").onclick = (e) => {
@@ -649,6 +853,18 @@
       box.scrollTop = box.scrollHeight;
     }
 
+    function updateTick(msgId, status) {
+      const el = document.getElementById("tick_" + msgId);
+      if (!el) return;
+      if (status === 'seen') {
+        el.className = 'tick seen';
+        el.innerHTML = '<i class="fa-solid fa-check-double"></i>';
+      } else if (status === 'delivered' && !el.classList.contains('seen')) {
+        el.className = 'tick delivered';
+        el.innerHTML = '<i class="fa-solid fa-check-double"></i>';
+      }
+    }
+
     function clearChatForEveryone() {
       if (!confirm("Kya aap sabhi users ke liye chat clear karna chahte hain?")) return;
       sendPayload({ type: 'clear', by: user });
@@ -664,8 +880,15 @@
     }
 
     function leaveRoom() {
-      if (client && client.isConnected()) client.disconnect();
-      location.reload();
+      if (client && client.isConnected()) {
+        sendPayload({ type: 'leave', user: user });
+        setTimeout(() => {
+          try { client.disconnect(); } catch (e) {}
+          location.reload();
+        }, 150);
+      } else {
+        location.reload();
+      }
     }
 
     function escapeHtml(str) {
@@ -674,15 +897,41 @@
       return p.innerHTML;
     }
 
-    document.addEventListener("DOMContentLoaded", () => {
-      initEmojis();
-      checkLicense();
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && client && client.isConnected()) {
+        sendPayload({ type: 'seen_all', user: user });
+      }
     });
-    // Fallback in case DOM already loaded
-    if (document.readyState !== "loading") {
-      initEmojis();
-      checkLicense();
-    }
+
+    window.addEventListener("beforeunload", () => {
+      if (client && client.isConnected()) {
+        sendPayload({ type: 'leave', user: user });
+      }
+    });
+
+    // Cordova ready hone par asli Hardware ID load karein
+    document.addEventListener("deviceready", () => {
+      try {
+        currentDeviceId = "";
+        checkLicense();
+      } catch (e) {}
+    }, false);
+
+    // Safe Start — turant demo ya license screen khulegi
+    (function startApp() {
+      try {
+        var devEl = document.getElementById("deviceIdText");
+        if (devEl) {
+          devEl.innerText = getDeviceId();
+        }
+        initEmojis();
+        checkLicense();
+      } catch (err) {
+        var el = document.getElementById("deviceIdText");
+        if (el) el.innerText = "IC-" + Math.floor(100000 + Math.random() * 900000);
+        alert("JS Error: " + err.message);
+      }
+    })();
   </script>
 </body>
 </html>
