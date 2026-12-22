@@ -92,6 +92,9 @@ jobs:
           # 4. Android platform add karein
           cordova platform add android
 
+          # 5. Real Hardware Device ID plugin add karein
+          cordova plugin add cordova-plugin-device
+
       - name: Build APK
         run: |
           cd instantchat-app
